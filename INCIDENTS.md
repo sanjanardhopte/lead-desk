@@ -18,3 +18,10 @@
 **Cause:** It ran separate queries for each lead's owner and note count. Each query is a network round trip in production.
 **Fix:** One query now returns leads, owner names and note counts. Migration 005 adds an index on notes.lead_id.
 **Test:** test/performance.test.js
+
+## Incident 1: Late-night leads missing from the summary
+
+**How I found it:** Compared the start and end times in digest.js. Only the end had the IST offset.
+**Cause:** The start time used the server's time zone. AWS Lambda uses UTC by default, even in Mumbai, so leads from 12:00 to 5:30 AM IST were skipped. The README's statement that the server clock is IST is wrong.
+**Fix:** Added +05:30 to the start time.
+**Test:** test/digest.test.js sets the clock to UTC and checks a lead received at 12:30 AM IST.
