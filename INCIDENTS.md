@@ -4,3 +4,10 @@
 **Cause:** Managers had the same rule as admins. The single-lead and add-note routes also had no access check.
 **Fix:** Managers are limited to their team, and all three routes use leadScope.
 **Test:** test/access.test.js
+
+## Incident 5: Notes show up empty after the migration
+
+**How I found it:** Opened leads and saw notes with an author and date but no text. The app reads the `content` column, so I checked migration 003, which creates it.
+**Cause:** 003 copied `body` into `content` only `WHERE content IS NOT NULL`. A new column is empty (NULL) on every row, so nothing was copied.
+**Fix:** Added migration 004, which copies `body` into `content` where `content` is NULL. 003 has already run in production, so I did not edit it. I also updated the seed script to fill `content`.
+**Test:** test/migration.test.js creates an old note, runs the remaining migrations and checks that the text is kept.
