@@ -32,3 +32,10 @@
 **Cause:** The count was a variable in server memory. It was lost on restart, and each Lambda copy had its own. The day also changed at the server's midnight, not IST midnight.
 **Fix:** The count now comes from the database, starting at midnight IST.
 **Test:** test/stats.test.js
+
+## Incident 6: Duplicate leads and thank-you messages
+
+**How I found it:** Read the enquiry route and wrote a test that sends the same submission twice at once.
+**Cause:** The server never checked `submission_id`, so every repeated tap saved a lead and sent an email.
+**Fix:** Migration 005 makes `submission_id` unique. The lead is saved first, and the email is sent only for a new lead. The database enforces this, so it works with several copies of the API. A failed email is now logged and the lead is kept. Older duplicate rows are not deleted.
+**Test:** test/duplicate.test.js
