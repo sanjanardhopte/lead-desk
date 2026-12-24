@@ -25,3 +25,10 @@
 **Cause:** The start time used the server's time zone. AWS Lambda uses UTC by default, even in Mumbai, so leads from 12:00 to 5:30 AM IST were skipped. The README's statement that the server clock is IST is wrong.
 **Fix:** Added +05:30 to the start time.
 **Test:** test/digest.test.js sets the clock to UTC and checks a lead received at 12:30 AM IST.
+
+## Incident 2: Leads today counter drops to zero
+
+**How I found it:** Saw the counter at 0 and read the stats route.
+**Cause:** The count was a variable in server memory. It was lost on restart, and each Lambda copy had its own. The day also changed at the server's midnight, not IST midnight.
+**Fix:** The count now comes from the database, starting at midnight IST.
+**Test:** test/stats.test.js
