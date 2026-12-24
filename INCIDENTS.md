@@ -11,3 +11,10 @@
 **Cause:** 003 copied `body` into `content` only `WHERE content IS NOT NULL`. A new column is empty (NULL) on every row, so nothing was copied.
 **Fix:** Added migration 004, which copies `body` into `content` where `content` is NULL. 003 has already run in production, so I did not edit it. I also updated the seed script to fill `content`.
 **Test:** test/migration.test.js creates an old note, runs the remaining migrations and checks that the text is kept.
+
+## Incident 3: Leads list is slow
+
+**How I found it:** Noticed a delay with many leads and read the list route.
+**Cause:** It ran separate queries for each lead's owner and note count. Each query is a network round trip in production.
+**Fix:** One query now returns leads, owner names and note counts. Migration 005 adds an index on notes.lead_id.
+**Test:** test/performance.test.js
